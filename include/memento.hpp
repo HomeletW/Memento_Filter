@@ -845,6 +845,7 @@ public:
 	void reset();
 
     uint64_t serialized_size() const;
+    const char* data_ptr() const;  // return raw data ptr for external seralization
     char *serialize() const;
 
 	/* Hashing info */
@@ -3451,7 +3452,7 @@ inline Memento<expandable>::Memento(uint64_t nslots, uint64_t key_bits, uint64_t
     /* nslots can be any number now, as opposed to just being able to be a power of 2! */
     num_slots = nslots;
     // scale number of slots by the load factor
-    xnslots = nslots / 0.95;
+    xnslots = nslots + 10 * sqrt((double) nslots);
     nblocks = (xnslots + slots_per_block_ - 1) / slots_per_block_;
     fingerprint_bits = key_bits;
     while (nslots > 1) {
@@ -3625,6 +3626,11 @@ inline char *Memento<expandable>::serialize() const {
 template <bool expandable>
 inline uint64_t Memento<expandable>::serialized_size() const {
     return metadata_->total_size_in_bytes;
+}
+
+template <bool expandable>
+inline const char* Memento<expandable>::data_ptr() const {
+  return reinterpret_cast<const char *>(metadata_);
 }
 
 
